@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Approach | Premium Draft Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .premium-shadow {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .input-glass {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .input-glass:focus {
+            border-color: #a855f7;
+            outline: none;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Modal Animation */
+        #modal { transition: opacity 0.3s ease, transform 0.3s ease; }
+        .modal-hidden { opacity: 0; pointer-events: none; transform: scale(0.95); }
+        /* --- Mobile Specific Optimization --- */
+@media (max-width: 768px) {
+    body {
+        padding: 1.5rem !important; /* Kurangi padding luar di HP */
+    }
+
+    /* Header Adjustments */
+    header {
+        text-align: center;
+        margin-bottom: 2rem !important;
+    }
+
+    header h1 {
+        font-size: 1.875rem !important; /* Ukuran font lebih proporsional */
+    }
+
+    /* Penyesuaian Flexbox Header agar Vertikal */
+    header .flex-grow, header select {
+        width: 100% !important;
+    }
+
+    .header-actions {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.75rem !important;
+    }
+
+    /* Floating Action Button (FAB) Style untuk 'New Draft' di HP */
+    .btn-add-mobile {
+        position: fixed;
+        bottom: 2rem;
+        right: 1.5rem;
+        z-index: 40;
+        width: 60px;
+        height: 60px;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(168, 85, 247, 0.5);
+    }
+    
+    .btn-add-text { display: none; } /* Sembunyikan teks 'New Draft' di HP */
+    .btn-add-icon { font-size: 1.5rem; margin: 0 !important; }
+
+    /* Modal Adjustments */
+    #modal .glass {
+        padding: 1.5rem !important;
+        border-radius: 24px !important;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    #proposalForm {
+        grid-template-columns: 1fr !important; /* Paksa form jadi 1 kolom saja */
+        gap: 1rem !important;
+    }
+
+    /* Grid Card Adjustments */
+    #draftGrid {
+        gap: 1.5rem !important;
+    }
+
+    .glass.p-8 {
+        padding: 1.5rem !important; /* Padding kartu lebih rapat */
+    }
+}
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <header class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tight">Proposal <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Approach</span></h1>
+            <p class="text-slate-400 font-light mt-1 text-sm tracking-widest uppercase">Premium Management System</p>
+        </div>
+
+        <div class="flex items-center gap-4 w-full md:w-auto">
+            <div class="relative flex-grow">
+                <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <input type="text" id="searchInput" onkeyup="renderDrafts()" placeholder="Search project name..." class="input-glass w-full md:w-80 pl-12 pr-4 py-3 rounded-2xl text-sm">
+            </div>
+            <select id="filterCategory" onchange="renderDrafts()" class="input-glass px-4 py-3 rounded-2xl text-sm cursor-pointer">
+                <option value="all">All Category</option>
+                <option value="Collab">Collaboration</option>
+                <option value="Sponsorship">Sponsorship</option>
+                <option value="Media">Media Partner</option>
+            </select>
+          <button onclick="toggleModal()" class="btn-gradient px-6 py-3 rounded-2xl font-bold flex items-center gap-2 btn-add-mobile">
+    <i class="fa fa-plus btn-add-icon"></i> 
+    <span class="btn-add-text">New Draft</span>
+</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        <div id="draftGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+    </main>
+
+    <div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm modal-hidden">
+        <div class="glass w-full max-w-2xl p-8 rounded-[32px] premium-shadow border border-white/20">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold italic">Create New <span class="text-purple-400">Proposal Draft</span></h2>
+                <button onclick="toggleModal()" class="text-slate-400 hover:text-white"><i class="fa fa-times text-xl"></i></button>
+            </div>
+
+            <form id="proposalForm" onsubmit="saveDraft(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Partner Name</label>
+                    <input type="text" id="partnerName" required class="input-glass w-full p-4 rounded-xl" placeholder="e.g. Osbond Gym">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Category</label>
+                    <select id="category" class="input-glass w-full p-4 rounded-xl">
+                        <option value="Collab">Collaboration</option>
+                        <option value="Sponsorship">Sponsorship</option>
+                        <option value="Media">Media Partner</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Proposal Goal</label>
+                    <input type="text" id="goal" required class="input-glass w-full p-4 rounded-xl" placeholder="e.g. Branding & Joint Campaign">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Document URL (PDF/Drive)</label>
+                    <input type="url" id="docUrl" required class="input-glass w-full p-4 rounded-xl" placeholder="https://bit.ly/your-proposal">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Contact Person (Phone/Email)</label>
+                    <input type="text" id="contact" required class="input-glass w-full p-4 rounded-xl" placeholder="e.g. Nabil - 0812...">
+                </div>
+                <div class="md:col-span-2 flex justify-end gap-4 mt-4">
+                    <button type="button" onclick="toggleModal()" class="px-8 py-4 rounded-xl text-slate-300 hover:bg-white/5 transition">Discard</button>
+                    <button type="submit" class="btn-gradient px-12 py-4 rounded-xl font-bold uppercase tracking-widest text-sm">Save Proposal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let drafts = JSON.parse(localStorage.getItem('proposal_drafts')) || [];
+
+        function toggleModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.toggle('modal-hidden');
+            if(!modal.classList.contains('modal-hidden')) {
+                document.getElementById('proposalForm').reset();
+            }
+        }
+
+        function saveDraft(event) {
+            event.preventDefault();
+            
+            const newDraft = {
+                id: Date.now(),
+                partner: document.getElementById('partnerName').value,
+                category: document.getElementById('category').value,
+                goal: document.getElementById('goal').value,
+                docUrl: document.getElementById('docUrl').value,
+                contact: document.getElementById('contact').value,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+            };
+
+            drafts.unshift(newDraft);
+            localStorage.setItem('proposal_drafts', JSON.stringify(drafts));
+            
+            toggleModal();
+            renderDrafts();
+        }
+
+        function deleteDraft(id) {
+            if(confirm('Are you sure you want to delete this draft?')) {
+                drafts = drafts.filter(d => d.id !== id);
+                localStorage.setItem('proposal_drafts', JSON.stringify(drafts));
+                renderDrafts();
+            }
+        }
+
+        function renderDrafts() {
+            const grid = document.getElementById('draftGrid');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filter = document.getElementById('filterCategory').value;
+
+            grid.innerHTML = '';
+
+            const filtered = drafts.filter(d => {
+                const matchSearch = d.partner.toLowerCase().includes(search);
+                const matchFilter = filter === 'all' || d.category === filter;
+                return matchSearch && matchFilter;
+            });
+
+            filtered.forEach(d => {
+                grid.innerHTML += `
+                    <div class="glass p-8 rounded-[2rem] border border-white/5 relative group animate-fade-in">
+                        <div class="flex justify-between items-start mb-6">
+                            <span class="px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                ${d.category}
+                            </span>
+                            <button onclick="deleteDraft(${d.id})" class="text-slate-600 hover:text-red-400 transition-colors"><i class="fa fa-trash-alt"></i></button>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 group-hover:text-purple-400 transition-colors">${d.partner}</h3>
+                        <p class="text-slate-400 text-sm mb-6 leading-relaxed line-clamp-2">${d.goal}</p>
+                        
+                        <div class="space-y-3 mb-8">
+                            <div class="flex items-center gap-3 text-xs text-slate-300 bg-white/5 p-3 rounded-xl">
+                                <i class="fa fa-user text-purple-400 w-4"></i> ${d.contact}
+                            </div>
+                            <div class="flex items-center gap-3 text-xs text-slate-300 bg-white/5 p-3 rounded-xl">
+                                <i class="fa fa-calendar text-indigo-400 w-4"></i> Created at ${d.date}
+                            </div>
+                        </div>
+
+                        <a href="${d.docUrl}" target="_blank" class="block text-center w-full py-4 rounded-2xl bg-white/5 border border-white/10 font-bold hover:bg-white/10 hover:border-purple-500/50 transition-all">
+                            <i class="fa fa-external-link-alt mr-2"></i> View Document
+                        </a>
+                    </div>
+                `;
+            });
+        }
+
+        // Initialize display
+        renderDrafts();
+    </script>
+</body>
+</html>
